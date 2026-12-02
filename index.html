@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Wordle — Dinamik Kelime Oyunu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-left">
+        <button id="help-btn" class="icon-btn" aria-label="Nasıl Oynanır" title="Nasıl Oynanır">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="header-right">
+        <button id="stats-btn" class="icon-btn" aria-label="İstatistikler" title="İstatistikler">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+        </button>
+        <button id="theme-btn" class="icon-btn" aria-label="Tema Değiştir" title="Tema Değiştir">
+          <svg id="theme-icon-sun" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="theme-icon-moon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <button id="new-game-btn" class="icon-btn" aria-label="Yeni Oyun" title="Yeni Oyun">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="toast-container" class="toast-container" aria-live="assertive"></div>
+
+    <main class="main">
+      <div class="board-wrapper">
+        <div id="board" class="board" role="grid" aria-label="Tahmin tahtası"></div>
+      </div>
+
+      <div id="keyboard" class="keyboard" role="group" aria-label="Türkçe Klavye"></div>
+    </main>
+  </div>
+
+  <!-- Nasıl Oynanır Modal -->
+  <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="help-title">Nasıl Oynanır?</h2>
+        <button class="icon-btn modal-close" data-close="help-modal" aria-label="Kapat">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Gizli kelimeyi <strong>6 denemede</strong> tahmin edin.</p>
+        <p>Her oyunda seçilen kelimenin harf sayısına göre satırdaki <strong>kutucuk sayısı dinamik olarak değişir</strong>.</p>
+        <p>Her tahminden sonra kutucukların rengi, tahmininizin doğru kelimeye ne kadar yakın olduğunu gösterir:</p>
+
+        <div class="example-block">
+          <div class="example-row">
+            <span class="mini-tile correct">İ</span>
+            <span class="mini-tile">N</span>
+            <span class="mini-tile">S</span>
+            <span class="mini-tile">A</span>
+            <span class="mini-tile">N</span>
+          </div>
+          <p class="example-desc"><strong>İ</strong> harfi kelimede var ve <strong>doğru yerde</strong>.</p>
+        </div>
+
+        <div class="example-block">
+          <div class="example-row">
+            <span class="mini-tile">K</span>
+            <span class="mini-tile present">E</span>
+            <span class="mini-tile">L</span>
+            <span class="mini-tile">İ</span>
+            <span class="mini-tile">M</span>
+          </div>
+          <p class="example-desc"><strong>E</strong> harfi kelimede var ancak <strong>yanlış yerde</strong>.</p>
+        </div>
+
+        <div class="example-block">
+          <div class="example-row">
+            <span class="mini-tile">M</span>
+            <span class="mini-tile">A</span>
+            <span class="mini-tile absent">S</span>
+            <span class="mini-tile">A</span>
+            <span class="mini-tile">L</span>
+          </div>
+          <p class="example-desc"><strong>S</strong> harfi kelimede <strong>yok</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- İstatistik / Oyun Sonu Modal -->
+  <div id="stats-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="stats-title">İstatistikler</h2>
+        <button class="icon-btn modal-close" data-close="stats-modal" aria-label="Kapat">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="endgame-banner" class="endgame-banner hidden">
+          <div id="endgame-status" class="endgame-status"></div>
+          <div class="endgame-word-wrap">
+            Doğru Kelime: <strong id="endgame-word"></strong>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div id="stat-played" class="stat-value">0</div>
+            <div class="stat-label">Oynanan</div>
+          </div>
+          <div class="stat-item">
+            <div id="stat-win-pct" class="stat-value">0</div>
+            <div class="stat-label">Kazanma %</div>
+          </div>
+          <div class="stat-item">
+            <div id="stat-streak" class="stat-value">0</div>
+            <div class="stat-label">Seri</div>
+          </div>
+          <div class="stat-item">
+            <div id="stat-max-streak" class="stat-value">0</div>
+            <div class="stat-label">En İyi Seri</div>
+          </div>
+        </div>
+
+        <h3 class="dist-title">Tahmin Dağılımı</h3>
+        <div id="guess-distribution" class="distribution"></div>
+
+        <div class="modal-actions">
+          <button id="share-btn" class="btn btn-secondary hidden">Sonucu Kopyala</button>
+          <button id="play-again-btn" class="btn btn-primary">Yeni Oyun</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="words.js"></script>
+  <script src="turkish-dictionary.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
