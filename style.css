@@ -20,12 +20,17 @@
   --toast-text: #121213;
   --backdrop: rgba(0, 0, 0, 0.65);
 
+  --tile-bg: rgba(18, 18, 19, 0.42);
+  --tile-bg-filled: rgba(18, 18, 19, 0.66);
+  --header-bg: rgba(18, 18, 19, 0.72);
+  --header-border: rgba(255, 255, 255, 0.12);
+
   --cols: 5;
   --rows: 6;
   --tile-gap: 6px;
   --max-board-width: min(94vw, 540px);
   --tile-size: max(
-    28px,
+    24px,
     min(
       62px,
       calc((var(--max-board-width) - (var(--cols) - 1) * var(--tile-gap)) / var(--cols)),
@@ -54,6 +59,11 @@
   --toast-bg: #1a1a1b;
   --toast-text: #ffffff;
   --backdrop: rgba(15, 23, 42, 0.45);
+
+  --tile-bg: rgba(255, 255, 255, 0.58);
+  --tile-bg-filled: rgba(255, 255, 255, 0.84);
+  --header-bg: rgba(255, 255, 255, 0.84);
+  --header-border: rgba(15, 23, 42, 0.12);
 }
 
 *,
@@ -76,7 +86,34 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+body {
+  position: relative;
+  overflow: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: url("assets/intek-bg.png");
+  background-repeat: no-repeat;
+  background-position: center 44%;
+  background-size: min(76vw, 560px) auto;
+  opacity: 0.14;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.25s ease, filter 0.25s ease;
+}
+
+[data-theme="light"] body::before {
+  background-image: url("assets/intek-bg-light.png");
+  opacity: 0.21;
+  filter: contrast(1.28) brightness(0.92) saturate(1.12);
+}
+
 .app {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   height: 100dvh;
@@ -89,17 +126,23 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 54px;
+  flex-wrap: nowrap;
+  gap: 12px;
+  height: 56px;
   padding: 0 12px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--header-border);
+  background-color: var(--header-bg);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   flex-shrink: 0;
+  overflow: hidden;
 }
 
 .header-left {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  gap: 4px;
+  gap: 16px;
+  min-width: 0;
 }
 
 .header-right {
@@ -107,6 +150,62 @@ body {
   align-items: center;
   justify-content: flex-end;
   gap: 4px;
+  flex-shrink: 0;
+}
+
+.header-divider {
+  width: 1px;
+  height: 22px;
+  background-color: var(--header-border);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+.brand-item {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.9;
+  transition: opacity 0.2s ease;
+  flex-shrink: 0;
+}
+
+.brand-item:hover {
+  opacity: 1;
+}
+
+.brand-logo {
+  height: 28px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  transition: filter 0.2s ease;
+}
+
+.brand-logo-ieee {
+  filter: brightness(1.22) saturate(1.1);
+}
+
+[data-theme="light"] .brand-logo-ieee {
+  filter: none;
+}
+
+.brand-logo-baun {
+  height: 28px;
+  width: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+}
+
+.logo-light-only {
+  display: none;
+}
+
+[data-theme="light"] .logo-dark-only {
+  display: none;
+}
+
+[data-theme="light"] .logo-light-only {
+  display: block;
 }
 
 .icon-btn {
@@ -246,13 +345,14 @@ body {
   font-weight: 800;
   line-height: 1;
   color: var(--text);
-  background-color: transparent;
+  background-color: var(--tile-bg);
   transition: border-color 0.1s ease, background-color 0.1s ease;
   will-change: transform;
 }
 
 .tile.filled {
   border-color: var(--border-filled);
+  background-color: var(--tile-bg-filled);
 }
 
 .tile.pop {
@@ -292,6 +392,11 @@ body {
   background-color: var(--absent);
   border-color: var(--absent);
   color: var(--tile-eval-text);
+}
+
+.tile.unused {
+  opacity: 0.35;
+  border-style: dashed;
 }
 
 .tile.win-bounce {
@@ -618,7 +723,43 @@ body {
   border: 1px solid var(--border);
 }
 
-@media (max-width: 480px) {
+@media (max-width: 540px) {
+  :root {
+    --tile-gap: 4px;
+  }
+
+  .header {
+    height: 52px;
+    padding: 0 8px;
+    gap: 8px;
+  }
+
+  .header-left {
+    gap: 10px;
+  }
+
+  .header-right {
+    gap: 2px;
+  }
+
+  .header-divider {
+    height: 18px;
+    margin: 0 2px;
+  }
+
+  .brand-logo {
+    height: 20px;
+  }
+
+  .brand-logo-baun {
+    height: 24px;
+  }
+
+  .icon-btn {
+    width: 31px;
+    height: 31px;
+  }
+
   .key {
     height: 48px;
     font-size: 0.85rem;
@@ -626,5 +767,24 @@ body {
 
   .key.key-wide {
     font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .header-left {
+    gap: 8px;
+  }
+
+  .brand-logo {
+    height: 17px;
+  }
+
+  .brand-logo-baun {
+    height: 21px;
+  }
+
+  .icon-btn {
+    width: 28px;
+    height: 28px;
   }
 }

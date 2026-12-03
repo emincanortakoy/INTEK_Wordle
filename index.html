@@ -12,7 +12,21 @@
 <body>
   <div class="app">
     <header class="header">
-      <div class="header-left">
+      <div class="header-left" aria-label="IEEE Logoları">
+        <div class="brand-item">
+          <img src="assets/ieee-logo.png" alt="IEEE" class="brand-logo brand-logo-ieee" />
+        </div>
+        <div class="brand-item">
+          <img src="assets/ieee-cs-logo-dark.png" alt="IEEE Computer Society" class="brand-logo logo-dark-only" />
+          <img src="assets/ieee-cs-logo-light.png" alt="IEEE Computer Society" class="brand-logo logo-light-only" />
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="brand-item brand-item-baun">
+          <img src="assets/baun-logo.png" alt="Balıkesir Üniversitesi" class="brand-logo brand-logo-baun" />
+        </div>
+        <span class="header-divider" aria-hidden="true"></span>
         <button id="help-btn" class="icon-btn" aria-label="Nasıl Oynanır" title="Nasıl Oynanır">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="10"></circle>
@@ -20,9 +34,6 @@
             <line x1="12" y1="17" x2="12.01" y2="17"></line>
           </svg>
         </button>
-      </div>
-
-      <div class="header-right">
         <button id="stats-btn" class="icon-btn" aria-label="İstatistikler" title="İstatistikler">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="20" x2="18" y2="10"></line>
@@ -75,7 +86,7 @@
       </div>
       <div class="modal-body">
         <p>Gizli kelimeyi <strong>6 denemede</strong> tahmin edin.</p>
-        <p>Her oyunda seçilen kelimenin harf sayısına göre satırdaki <strong>kutucuk sayısı dinamik olarak değişir</strong>.</p>
+        <p>Her oyunda seçilen kelimenin harf sayısına göre satırdaki <strong>kutucuk sayısı dinamik olarak değişir</strong>. İsterseniz hedef kelimeden <strong>daha kısa Türkçe kelimeler</strong> (ör. 3–4 harfli) girerek de harf arayabilirsiniz.</p>
         <p>Her tahminden sonra kutucukların rengi, tahmininizin doğru kelimeye ne kadar yakın olduğunu gösterir:</p>
 
         <div class="example-block">

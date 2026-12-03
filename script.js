@@ -254,15 +254,15 @@
   }
 
   /**
-   * Standart iki geçişli Wordle değerlendirmesi (tekrar eden harfleri doğru işler).
+   * Standart iki geçişli Wordle değerlendirmesi (tekrar eden harfleri ve kısa tahminleri doğru işler).
    */
   function evaluateGuess(guessLetters, targetLetters) {
-    const result = new Array(wordLength).fill("absent");
+    const result = new Array(wordLength).fill("empty");
     const remainingCounts = {};
 
-    // 1. Geçiş: Tam doğru yerdeki harfleri işaretle
+    // 1. Geçiş: Tam doğru yerdeki harfleri işaretle, kalan hedef harfleri say
     for (let i = 0; i < wordLength; i++) {
-      if (guessLetters[i] === targetLetters[i]) {
+      if (i < guessLetters.length && guessLetters[i] === targetLetters[i]) {
         result[i] = "correct";
       } else {
         const ch = targetLetters[i];
@@ -270,13 +270,15 @@
       }
     }
 
-    // 2. Geçiş: Kelimede olup yanlış yerde bulunan harfleri işaretle
-    for (let i = 0; i < wordLength; i++) {
+    // 2. Geçiş: Girilen harfler için kelimede olup yanlış yerde bulunanları işaretle
+    for (let i = 0; i < guessLetters.length; i++) {
       if (result[i] === "correct") continue;
       const ch = guessLetters[i];
       if (remainingCounts[ch] > 0) {
         result[i] = "present";
         remainingCounts[ch] -= 1;
+      } else {
+        result[i] = "absent";
       }
     }
 
@@ -304,9 +306,15 @@
   }
 
   function submitGuess() {
-    if (currentGuess.length < wordLength) {
+    if (currentGuess.length === 0) {
       shakeRow(currentRow);
-      showToast(`Lütfen ${wordLength} harfli bir tahmin girin.`);
+      showToast("Lütfen bir kelime girin.");
+      return;
+    }
+
+    if (currentGuess.length < 2) {
+      shakeRow(currentRow);
+      showToast("En az 2 harfli bir Türkçe kelime girin.");
       return;
     }
 
@@ -324,11 +332,17 @@
 
     isAnimating = true;
     const rowToReveal = currentRow;
+    const guessLen = guessLetters.length;
     const flipStepMs = Math.min(260, Math.max(120, Math.floor(1300 / wordLength)));
 
     result.forEach((state, colIndex) => {
       const tile = getTileElement(rowToReveal, colIndex);
       if (!tile) return;
+
+      if (state === "empty") {
+        tile.classList.add("unused");
+        return;
+      }
 
       setTimeout(() => {
         tile.classList.add("flip");
@@ -338,7 +352,7 @@
       }, colIndex * flipStepMs);
     });
 
-    const totalRevealMs = (wordLength - 1) * flipStepMs + 560;
+    const totalRevealMs = Math.max(0, guessLen - 1) * flipStepMs + 560;
 
     setTimeout(() => {
       // Klavye renklerini güncelle
@@ -346,7 +360,7 @@
         updateKeyState(letter, result[idx]);
       });
 
-      const won = result.every((s) => s === "correct");
+      const won = guessLen === wordLength && result.every((s) => s === "correct");
 
       if (won) {
         isGameOver = true;
@@ -533,6 +547,7 @@
           .map((state) => {
             if (state === "correct") return "🟩";
             if (state === "present") return "🟨";
+            if (state === "empty") return "⬜";
             return "⬛";
           })
           .join("")
