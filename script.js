@@ -1,16 +1,22 @@
 (() => {
-  // Türkçe alfabedeki 29 büyük harf
+  // Türkçe alfabedeki 29 büyük harf (hedef kelimeler için)
   const TURKISH_LETTERS = new Set([
     "A", "B", "C", "Ç", "D", "E", "F", "G", "Ğ", "H",
     "I", "İ", "J", "K", "L", "M", "N", "O", "Ö", "P",
     "R", "S", "Ş", "T", "U", "Ü", "V", "Y", "Z"
   ]);
 
-  // Türkçe Q klavye düzeni (29 harf + ENTER + SİL)
+  // Q klavyeden yazılabilen tüm harfler (Q, W, X dahil)
+  const INPUT_LETTERS = new Set([
+    ...TURKISH_LETTERS,
+    "Q", "W", "X"
+  ]);
+
+  // Standart Türkçe Q klavye düzeni (Q, W, X + 29 Türkçe harf + GİR + SİL)
   const KEYBOARD_ROWS = [
-    ["E", "R", "T", "Y", "U", "I", "O", "P", "Ğ", "Ü"],
+    ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "Ğ", "Ü"],
     ["A", "S", "D", "F", "G", "H", "J", "K", "L", "Ş", "İ"],
-    ["ENTER", "Z", "C", "V", "B", "N", "M", "Ö", "Ç", "BACKSPACE"]
+    ["ENTER", "Z", "X", "C", "V", "B", "N", "M", "Ö", "Ç", "BACKSPACE"]
   ];
 
   const WIN_MESSAGES = [
@@ -219,7 +225,7 @@
       return;
     }
 
-    if (TURKISH_LETTERS.has(key)) {
+    if (INPUT_LETTERS.has(key)) {
       addLetter(key);
     }
   }
@@ -634,7 +640,7 @@
 
     if (event.key.length === 1) {
       const upper = normalizeTurkishUpper(event.key);
-      if (TURKISH_LETTERS.has(upper)) {
+      if (INPUT_LETTERS.has(upper)) {
         event.preventDefault();
         handleInput(upper);
       }

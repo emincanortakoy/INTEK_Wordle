@@ -28,13 +28,14 @@
   --cols: 5;
   --rows: 6;
   --tile-gap: 6px;
+  --row-gap: 12px;
   --max-board-width: min(94vw, 540px);
   --tile-size: max(
     24px,
     min(
       62px,
       calc((var(--max-board-width) - (var(--cols) - 1) * var(--tile-gap)) / var(--cols)),
-      calc((100dvh - 300px) / var(--rows))
+      calc((100dvh - 280px - (var(--rows) - 1) * var(--row-gap)) / var(--rows))
     )
   );
 }
@@ -309,7 +310,7 @@ body::before {
 .board {
   display: grid;
   grid-template-rows: repeat(var(--rows), var(--tile-size));
-  gap: var(--tile-gap);
+  gap: var(--row-gap);
   padding: 6px;
 }
 
@@ -726,6 +727,7 @@ body::before {
 @media (max-width: 540px) {
   :root {
     --tile-gap: 4px;
+    --row-gap: 9px;
   }
 
   .header {
@@ -760,13 +762,17 @@ body::before {
     height: 31px;
   }
 
+  .keyboard-row {
+    gap: 3px;
+  }
+
   .key {
-    height: 48px;
-    font-size: 0.85rem;
+    height: 46px;
+    font-size: 0.8rem;
   }
 
   .key.key-wide {
-    font-size: 0.7rem;
+    font-size: 0.66rem;
   }
 }
 
