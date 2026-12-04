@@ -270,12 +270,12 @@
 
   /**
    * Kelime uzunluğuna göre 3. hakta açılacak ipucu harf sayısını döndürür.
-   * 5-6 harf: 1, 7-8 harf: 2, 9-10 harf: 3, 11+ harf: 4
+   * 5 harf: 1, 6-7 harf: 2, 8-9 harf: 3, 10-11+ harf: 4
    */
   function getHintCount(len) {
-    if (len <= 6) return 1;
-    if (len <= 8) return 2;
-    if (len <= 10) return 3;
+    if (len <= 5) return 1;
+    if (len <= 7) return 2;
+    if (len <= 9) return 3;
     return 4;
   }
 
