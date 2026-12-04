@@ -70,6 +70,8 @@
   let currentGuess = [];
   let evaluations = [];
   let keyStates = {};
+  let discoveredIndices = new Set();
+  let revealedHints = {};
   let isGameOver = false;
   let isAnimating = false;
   let lastWinAttempt = null;
@@ -121,6 +123,8 @@
     currentGuess = [];
     evaluations = [];
     keyStates = {};
+    discoveredIndices = new Set();
+    revealedHints = {};
     isGameOver = false;
     isAnimating = false;
     lastWinAttempt = null;
@@ -240,8 +244,8 @@
     if (!tile) return;
 
     tile.textContent = letter;
+    tile.classList.remove("hint", "hint-reveal", "pop");
     tile.classList.add("filled");
-    tile.classList.remove("pop");
     void tile.offsetWidth;
     tile.classList.add("pop");
   }
@@ -255,8 +259,79 @@
     const tile = getTileElement(currentRow, col);
     if (!tile) return;
 
-    tile.textContent = "";
     tile.classList.remove("filled", "pop");
+    if (revealedHints[col]) {
+      tile.textContent = revealedHints[col];
+      tile.classList.add("hint");
+    } else {
+      tile.textContent = "";
+    }
+  }
+
+  /**
+   * Kelime uzunluğuna göre 3. hakta açılacak ipucu harf sayısını döndürür.
+   * 5-6 harf: 1, 7-8 harf: 2, 9-10 harf: 3, 11+ harf: 4
+   */
+  function getHintCount(len) {
+    if (len <= 6) return 1;
+    if (len <= 8) return 2;
+    if (len <= 10) return 3;
+    return 4;
+  }
+
+  /**
+   * Açılan ipucu harflerini belirtilen satırdaki ilgili kutucuklara rehber olarak yerleştirir.
+   */
+  function applyHintsToRow(rowIndex, animate = false) {
+    Object.entries(revealedHints).forEach(([colStr, letter], idx) => {
+      const col = Number(colStr);
+      const tile = getTileElement(rowIndex, col);
+      if (!tile) return;
+
+      tile.textContent = letter;
+      tile.classList.add("hint");
+
+      if (animate) {
+        setTimeout(() => {
+          tile.classList.remove("hint-reveal");
+          void tile.offsetWidth;
+          tile.classList.add("hint-reveal");
+        }, idx * 110);
+      }
+    });
+  }
+
+  /**
+   * İlk 2 denemede kelime bulunamadığında 3. hakta rastgele ipucu harflerini ortaya çıkarır.
+   */
+  function triggerThirdAttemptHints() {
+    const targetLetters = splitLetters(targetWord);
+    const count = getHintCount(wordLength);
+
+    // Önce henüz doğru (yeşil) bulunmamış pozisyonları topla
+    const undiscovered = [];
+    for (let i = 0; i < wordLength; i++) {
+      if (!discoveredIndices.has(i)) {
+        undiscovered.push(i);
+      }
+    }
+
+    // Fisher-Yates karıştırma ile rastgele seçim
+    for (let i = undiscovered.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [undiscovered[i], undiscovered[j]] = [undiscovered[j], undiscovered[i]];
+    }
+
+    const chosen = undiscovered.slice(0, count);
+    if (chosen.length === 0) return;
+
+    chosen.forEach((colIdx) => {
+      revealedHints[colIdx] = targetLetters[colIdx];
+      updateKeyState(targetLetters[colIdx], "correct");
+    });
+
+    applyHintsToRow(currentRow, true);
+    showToast(`İpucu! ${chosen.length} harf ortaya çıktı.`, 2600);
   }
 
   /**
@@ -346,6 +421,8 @@
       if (!tile) return;
 
       if (state === "empty") {
+        tile.textContent = "";
+        tile.classList.remove("hint", "hint-reveal");
         tile.classList.add("unused");
         return;
       }
@@ -361,9 +438,12 @@
     const totalRevealMs = Math.max(0, guessLen - 1) * flipStepMs + 560;
 
     setTimeout(() => {
-      // Klavye renklerini güncelle
+      // Klavye renklerini ve doğru bulunan indeksleri güncelle
       guessLetters.forEach((letter, idx) => {
         updateKeyState(letter, result[idx]);
+        if (result[idx] === "correct") {
+          discoveredIndices.add(idx);
+        }
       });
 
       const won = guessLen === wordLength && result.every((s) => s === "correct");
@@ -388,6 +468,10 @@
         recordGameResult(false, null);
         showToast(`Kelime: ${targetWord}`, 3000);
         setTimeout(() => showEndgameModal(false), 1200);
+      } else if (currentRow === 2) {
+        triggerThirdAttemptHints();
+      } else if (currentRow > 2 && Object.keys(revealedHints).length > 0) {
+        applyHintsToRow(currentRow, false);
       }
     }, totalRevealMs);
   }

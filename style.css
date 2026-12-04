@@ -22,6 +22,9 @@
 
   --tile-bg: rgba(18, 18, 19, 0.42);
   --tile-bg-filled: rgba(18, 18, 19, 0.66);
+  --hint-bg: rgba(83, 141, 78, 0.22);
+  --hint-border: #6aaa64;
+  --hint-text: #86efac;
   --header-bg: rgba(18, 18, 19, 0.72);
   --header-border: rgba(255, 255, 255, 0.12);
 
@@ -63,6 +66,9 @@
 
   --tile-bg: rgba(255, 255, 255, 0.58);
   --tile-bg-filled: rgba(255, 255, 255, 0.84);
+  --hint-bg: rgba(106, 170, 100, 0.16);
+  --hint-border: #4d8a47;
+  --hint-text: #2e6b29;
   --header-bg: rgba(255, 255, 255, 0.84);
   --header-border: rgba(15, 23, 42, 0.12);
 }
@@ -354,6 +360,32 @@ body::before {
 .tile.filled {
   border-color: var(--border-filled);
   background-color: var(--tile-bg-filled);
+}
+
+.tile.hint {
+  border-color: var(--hint-border);
+  border-style: dashed;
+  background-color: var(--hint-bg);
+  color: var(--hint-text);
+}
+
+.tile.hint-reveal {
+  animation: hintReveal 0.45s ease;
+}
+
+@keyframes hintReveal {
+  0% {
+    transform: scale(0.84);
+    opacity: 0.4;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .tile.pop {

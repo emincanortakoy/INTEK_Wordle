@@ -25,7 +25,26 @@ const WORD_LIST = [
   "KONUŞMA",
   "SALON",
   "BİLGİSAYAR",
-  "MÜHENDİS"
+  "MÜHENDİS",
+  "FİKİR",
+  "LİDER",
+  "ROBOT",
+  "ÜRETİM",
+  "GÖREV",
+  "HEDEF",
+  "KARAR",
+  "MARKA",
+  "MEDYA",
+  "TAKIM",
+  "TEORİ",
+  "ÜNİTE",
+  "SAHNE",
+  "PROJE",
+  "TASARIM",
+  "DONANIM",
+  "BAŞARI",
+  "ATÖLYE",
+  "SİSTEM"
 ];
 
 /**
