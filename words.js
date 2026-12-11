@@ -45,7 +45,9 @@ const WORD_LIST = [
   "BAŞARI",
   "ATÖLYE",
   "SİSTEM",
-  "SORUMLULUK"
+  "SORUMLULUK",
+  "LEHİM",
+  "YAZILIMCI"
 ];
 
 /**
